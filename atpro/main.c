@@ -3127,6 +3127,12 @@ static void load_nickname_override(){
 // Module Start Event
 int module_start(SceSize args, void * argp)
 {
+	// Select online mode once, before installing hooks or starting the HUD.
+	onlinemode = sceWlanGetSwitchState();
+	if (!onlinemode) {
+		return 1; // No resident initialization when WLAN is off.
+	}
+
 	// Result
 	int result = 0;
 
@@ -3138,9 +3144,6 @@ int module_start(SceSize args, void * argp)
 
 	load_nickname_override();
 
-	// Enable Online Mode
-	onlinemode = sceWlanGetSwitchState();
-	
 	// Log WLAN Switch State
 	printk("WLAN Switch: %d\n", onlinemode);
 	
@@ -3289,6 +3292,9 @@ int module_start(SceSize args, void * argp)
 // Module Stop Event
 int module_stop(SceSize args, void * argp)
 {
+	// No input thread was started (e.g. WLAN was off).
+	if (running == 0) return 0;
+
 	// Shutdown GUI
 	running = -1;
 	
