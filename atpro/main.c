@@ -2830,14 +2830,8 @@ int input_thread(SceSize args, void * argp)
 		// Register Button
 		curr_buttons = ctrl.Buttons;
 		
-		// Home Button pressed (and not pressing exit button)
-		if(!is_ark_standalone() && !is_exit_button_pressed && (prev_buttons & PSP_CTRL_HOME) == 0 && (curr_buttons & PSP_CTRL_HOME) != 0)
-		{
-			// Enable or Disable GUI Overlay
-			hud_on = !hud_on;
-		}
-
-		// New hud hotkey for standalone ARK
+		// Keep HOME available for the native Sony menu.
+		// Toggle AEMU HUD using L + R + SELECT only.
 		if(!is_exit_button_pressed &&
 			(prev_buttons & PSP_CTRL_SELECT) == 0 && (curr_buttons & PSP_CTRL_SELECT) != 0 &&
 			(curr_buttons & PSP_CTRL_LTRIGGER) != 0 &&
@@ -3222,9 +3216,8 @@ int module_start(SceSize args, void * argp)
 				result = hook_import_bynid(utility, "ModuleMgrForKernel", nid[1], load_plugin_alt);
 				printk("User Loader Hook: %d\n", result);
 				if(result == 0) {
-					// Disable Home Menu
-					sctrlHENPatchSyscall((void*)sctrlHENFindFunction("sceLoadExec", "LoadExecForUser", 0x4AC57943), cbdeny);
-					printk("Disabled Home Menu!\n");
+					// Keep native HOME menu: do not intercept exit callback registration.
+					printk("Native Home Menu left enabled.\n");
 					
 					// Enable Module Start Patching
 					sysctrl_patcher = sctrlHENSetStartModuleHandler(online_patcher);
